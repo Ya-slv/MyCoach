@@ -15,17 +15,40 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from apps.users.views import UserViewSet, RegisterViewSet
+from apps.trainers.views import SportViewSet, TrainerProfileViewSet, ScheduleViewSet
+from apps.reviews.views import ReviewViewSet
+from apps.booking.views import BookingViewSet
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
     TokenVerifyView,
 )
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
+router = DefaultRouter()
+router.register(r'users', UserViewSet, basename='users')
+router.register(r'sports', SportViewSet, basename='sports')
+router.register(r'trainers', TrainerProfileViewSet, basename='trainers')
+router.register(r'schedule', ScheduleViewSet, basename='schedule')
+router.register(r'reviews', ReviewViewSet, basename='reviews')
+router.register(r'bookings', BookingViewSet, basename='bookings')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/', include(router.urls)),
+    path("api/register/", RegisterViewSet.as_view({"post": "register"})),
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('api/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
+]
+
+urlpatterns += [
+    # YOUR PATTERNS
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    # Optional UI:
+    path('api/schema/swagger-ui/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+    path('api/schema/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
 ]
